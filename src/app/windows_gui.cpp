@@ -47,6 +47,32 @@ std::atomic_bool g_busy{false};
 bool g_close_when_done = false;
 std::wstring g_result;
 
+void layout_controls(HWND hwnd) {
+    RECT client{};
+    GetClientRect(hwnd, &client);
+    const int width = client.right - client.left;
+    const int height = client.bottom - client.top;
+    const int margin = 38;
+    const int gap = 14;
+    const int button_width = 190;
+    const int field_width = std::max(180, width - margin * 2 - gap - button_width);
+    const int half_width = std::max(180, (width - margin * 2 - gap) / 2);
+
+    if (g_source) MoveWindow(g_source, margin, 198, field_width, 36, TRUE);
+    if (HWND c = GetDlgItem(hwnd, ID_BROWSE_SOURCE))
+        MoveWindow(c, margin + field_width + gap, 198, button_width, 36, TRUE);
+    if (g_preset) MoveWindow(g_preset, margin, 286, half_width, 260, TRUE);
+    if (g_format) MoveWindow(g_format, margin + half_width + gap, 286,
+                              std::max(180, width - margin * 2 - half_width - gap), 150, TRUE);
+    if (g_output) MoveWindow(g_output, margin, 380, field_width, 36, TRUE);
+    if (HWND c = GetDlgItem(hwnd, ID_BROWSE_OUTPUT))
+        MoveWindow(c, margin + field_width + gap, 380, button_width, 36, TRUE);
+    if (g_render) MoveWindow(g_render, margin, 452, width - margin * 2, 54, TRUE);
+    if (g_status) MoveWindow(g_status, margin, 568, width - margin * 2, 30, TRUE);
+    if (g_report) MoveWindow(g_report, margin, 612, width - margin * 2,
+                              std::max(90, height - 612 - margin), TRUE);
+}
+
 void set_status(const std::wstring& value) {
     SetWindowTextW(g_status, value.c_str());
 }
@@ -360,7 +386,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show_command) {
     if (!RegisterClassW(&wc)) return 1;
 
     HWND hwnd = CreateWindowExW(0, class_name, L"CÓDIGO31 MASTERING PRO",
-        WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
+        WS_OVERLAPPEDWINDOW,
         CW_USEDEFAULT, CW_USEDEFAULT, 1000, 820, nullptr, nullptr, instance, nullptr);
     if (!hwnd) return 2;
     ShowWindow(hwnd, show_command);
