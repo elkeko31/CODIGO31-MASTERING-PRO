@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdint>
 #include <iostream>
+#include <string>
 
 int main() {
     using namespace codigo31::dsp;
