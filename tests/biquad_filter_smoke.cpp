@@ -1,6 +1,7 @@
 #include "codigo31/audio_buffer.hpp"
 #include "codigo31/dsp/biquad_filter.hpp"
 #include <cmath>
+#include <limits>
 int main(){
  codigo31::AudioBuffer b;b.sample_rate=48000;b.channels=2;b.samples.resize(48000*2);
  constexpr double pi=3.14159265358979323846;
@@ -10,5 +11,8 @@ int main(){
  const double rms=std::sqrt(energy/static_cast<double>(b.samples.size()-9600));
  if(!std::isfinite(rms)||rms<0.12)return 1;
  f.reset();codigo31::AudioBuffer mono;mono.sample_rate=48000;mono.channels=1;mono.samples={0.5F};f.process(mono);
- if(std::abs(mono.samples[0]-0.5F)>1e-6F)return 2;return 0;
+ if(std::abs(mono.samples[0]-0.5F)>1e-6F)return 2;
+ f.configure({codigo31::dsp::FilterType::Peak,std::numeric_limits<float>::quiet_NaN(),std::numeric_limits<float>::quiet_NaN(),std::numeric_limits<float>::quiet_NaN()});
+ f.process(b);for(float x:b.samples)if(!std::isfinite(x))return 3;
+ return 0;
 }
