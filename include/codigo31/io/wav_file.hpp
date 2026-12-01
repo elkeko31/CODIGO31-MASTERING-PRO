@@ -35,7 +35,7 @@ enum class WavError : std::uint8_t {
                             WavError& error) noexcept;
 
 // Writes interleaved audio as PCM 16/24/32-bit or IEEE float32.
-[[nodiscard]] bool write_wav(const std::string& path, const AudioBuffer& input,
+[[nodiscard]] bool write_wav(const std::filesystem::path& path, const AudioBuffer& input,
                              WavEncoding encoding, WavError& error,
                              DitherMode dither = DitherMode::None,
                              std::uint64_t dither_seed = 0xC0315EEDULL) noexcept;
