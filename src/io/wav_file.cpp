@@ -16,6 +16,18 @@ namespace {
 
 constexpr std::uint64_t kMaximumFileBytes = 256ULL * 1024ULL * 1024ULL;
 
+std::uint64_t next_random(std::uint64_t& state) noexcept {
+    // xorshift64*: small, deterministic PRNG suitable for offline dither generation.
+    state ^= state >> 12U;
+    state ^= state << 25U;
+    state ^= state >> 27U;
+    return state * 2685821657736338717ULL;
+}
+
+double uniform_unit(std::uint64_t& state) noexcept {
+    return static_cast<double>(next_random(state) >> 11U) * (1.0 / 9007199254740992.0);
+}
+
 std::uint16_t u16(const std::vector<std::uint8_t>& b, std::size_t p) noexcept {
     return static_cast<std::uint16_t>(b[p]) |
            static_cast<std::uint16_t>(static_cast<std::uint16_t>(b[p + 1]) << 8U);
@@ -143,14 +155,21 @@ bool load_wav(const std::string& path, AudioBuffer& output, WavError& error) noe
 }
 
 bool write_wav(const std::string& path, const AudioBuffer& input,
-               const WavEncoding encoding, WavError& error) noexcept {
+               const WavEncoding encoding, WavError& error,
+               const DitherMode dither, std::uint64_t dither_seed) noexcept {
     error = WavError::None;
     if (!input.is_valid() || input.channels > 8 || input.sample_rate < 8000 ||
         input.sample_rate > 384000) { error = WavError::InvalidAudioData; return false; }
     const std::uint16_t bits = encoding == WavEncoding::Pcm16 ? 16 :
                                encoding == WavEncoding::Pcm24 ? 24 :
                                encoding == WavEncoding::Pcm32 || encoding == WavEncoding::Float32 ? 32 : 0;
-    if (bits == 0) { error = WavError::UnsupportedFormat; return false; }
+    if (bits == 0 || (dither != DitherMode::None && dither != DitherMode::Tpdf)) {
+        error = WavError::UnsupportedFormat; return false;
+    }
+    if (encoding == WavEncoding::Float32 && dither != DitherMode::None) {
+        error = WavError::UnsupportedFormat; return false;
+    }
+    std::uint64_t random_state = dither_seed == 0 ? 0xC0315EEDULL : dither_seed;
     const std::uint64_t data_bytes = static_cast<std::uint64_t>(input.samples.size()) * (bits / 8U);
     const std::uint32_t padding_bytes = static_cast<std::uint32_t>(data_bytes & 1ULL);
     if (data_bytes + 36ULL + padding_bytes > std::numeric_limits<std::uint32_t>::max()) {
@@ -180,16 +199,21 @@ bool write_wav(const std::string& path, const AudioBuffer& input,
                 continue;
             }
             const double x = std::clamp(std::isfinite(sample) ? static_cast<double>(sample) : 0.0, -1.0, 1.0);
+            const double scale = bits == 16 ? 32768.0 : bits == 24 ? 8388608.0 : 2147483648.0;
+            const double noise = dither == DitherMode::Tpdf
+                ? uniform_unit(random_state) - uniform_unit(random_state) : 0.0;
+            const double quantized = x * scale + noise;
+            const double minimum = -scale;
+            const double maximum = scale - 1.0;
+            const auto q = static_cast<std::int32_t>(
+                std::llrint(std::clamp(quantized, minimum, maximum)));
             if (bits == 16) {
-                const auto q = static_cast<std::int16_t>(std::lrint(x * (x < 0.0 ? 32768.0 : 32767.0)));
-                put16(file, static_cast<std::uint16_t>(q));
+                put16(file, static_cast<std::uint16_t>(static_cast<std::int16_t>(q)));
             } else if (bits == 24) {
-                const auto q = static_cast<std::int32_t>(std::llrint(x * (x < 0.0 ? 8388608.0 : 8388607.0)));
                 const char b[3]{static_cast<char>(q & 0xff), static_cast<char>((q >> 8) & 0xff),
                                 static_cast<char>((q >> 16) & 0xff)};
                 file.write(b, 3);
             } else {
-                const auto q = static_cast<std::int32_t>(std::llrint(x * (x < 0.0 ? 2147483648.0 : 2147483647.0)));
                 put32(file, static_cast<std::uint32_t>(q));
             }
         }
