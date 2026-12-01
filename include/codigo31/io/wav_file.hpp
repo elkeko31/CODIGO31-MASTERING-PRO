@@ -3,7 +3,7 @@
 #include "codigo31/audio_buffer.hpp"
 
 #include <cstdint>
-#include <string>
+#include <filesystem>
 
 namespace codigo31::io {
 
@@ -31,7 +31,7 @@ enum class WavError : std::uint8_t {
 
 // Loads RIFF/WAVE PCM 16/24/32-bit or IEEE float32 into interleaved float audio.
 // The current offline workflow intentionally caps input files at 256 MiB.
-[[nodiscard]] bool load_wav(const std::string& path, AudioBuffer& output,
+[[nodiscard]] bool load_wav(const std::filesystem::path& path, AudioBuffer& output,
                             WavError& error) noexcept;
 
 // Writes interleaved audio as PCM 16/24/32-bit or IEEE float32.
