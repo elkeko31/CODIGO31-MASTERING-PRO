@@ -296,6 +296,16 @@ LRESULT CALLBACK window_proc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lpar
         SetBkColor(dc, RGB(29, 32, 38));
         return reinterpret_cast<INT_PTR>(g_edit_brush);
     }
+    case WM_DRAWITEM: {
+        const auto* item = reinterpret_cast<const DRAWITEMSTRUCT*>(lparam);
+        if (item && (item->CtlID == ID_BROWSE_SOURCE ||
+                     item->CtlID == ID_BROWSE_OUTPUT ||
+                     item->CtlID == ID_RENDER)) {
+            draw_gold_button(*item);
+            return TRUE;
+        }
+        break;
+    }
     case WM_COMMAND:
         switch (LOWORD(wparam)) {
         case ID_BROWSE_SOURCE: browse_source(hwnd); return 0;
