@@ -56,7 +56,7 @@ bool tag(const std::vector<std::uint8_t>& b, std::size_t p, const char* value) n
 
 } // namespace
 
-bool load_wav(const std::string& path, AudioBuffer& output, WavError& error) noexcept {
+bool load_wav(const std::filesystem::path& path, AudioBuffer& output, WavError& error) noexcept {
     error = WavError::None;
     try {
         std::ifstream file(path, std::ios::binary | std::ios::ate);
