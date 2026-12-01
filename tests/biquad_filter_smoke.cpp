@@ -14,5 +14,7 @@ int main(){
  if(std::abs(mono.samples[0]-0.5F)>1e-6F)return 2;
  f.configure({codigo31::dsp::FilterType::Peak,std::numeric_limits<float>::quiet_NaN(),std::numeric_limits<float>::quiet_NaN(),std::numeric_limits<float>::quiet_NaN()});
  f.process(b);for(float x:b.samples)if(!std::isfinite(x))return 3;
+ codigo31::AudioBuffer wrong_rate;wrong_rate.sample_rate=44100;wrong_rate.channels=2;wrong_rate.samples={0.25F,0.25F};
+ f.process(wrong_rate);if(std::abs(wrong_rate.samples[0]-0.25F)>1e-6F)return 4;
  return 0;
 }
