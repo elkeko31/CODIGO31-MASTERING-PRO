@@ -22,6 +22,9 @@ int main() {
         if (p.stereo.width < 0.0F || p.stereo.width > 2.0F) return 5;
         if (p.color.drive_db < 0.0F || p.color.drive_db > 18.0F) return 6;
         if (p.color.mix < 0.0F || p.color.mix > 1.0F) return 7;
+        if (std::abs(p.dynamics.low_mix - 1.0F) > 1.0e-6F ||
+            std::abs(p.dynamics.mid_mix - 1.0F) > 1.0e-6F ||
+            std::abs(p.dynamics.high_mix - 1.0F) > 1.0e-6F) return 14;
         if (p.enable_stereo) return 8; // Safe by default for mono or stereo sessions.
     }
 
