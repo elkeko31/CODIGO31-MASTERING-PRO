@@ -114,7 +114,8 @@ int main(int argc, char** argv) {
         std::copy(out_block.samples.begin(), out_block.samples.end(), destination);
     }
 
-    if (!write_wav(argv[2], mastered, encoding, error)) {
+    if (!write_wav(argv[2], mastered, encoding, error,
+                   encoding == WavEncoding::Float32 ? DitherMode::None : DitherMode::Tpdf)) {
         std::cerr << "Could not write output: " << wav_error_message(error) << "\\n";
         return 7;
     }
@@ -132,6 +133,6 @@ int main(int argc, char** argv) {
               << "\\n";
     if (input.channels != 2)
         std::cout << "Note: stereo width stage remains bypassed for this mono/multichannel file.\\n";
-    std::cout << "Note: PCM export currently uses direct quantization without dither.\\n";
+    std::cout << "Dither: " << (encoding == WavEncoding::Float32 ? "not applicable (float)" : "TPDF enabled for PCM") << "\\n";
     return 0;
 }
