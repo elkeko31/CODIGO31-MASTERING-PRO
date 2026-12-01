@@ -13,6 +13,8 @@
 #include <algorithm>
 #include <atomic>
 #include <filesystem>
+#include <cwchar>
+#include <iterator>
 #include <memory>
 #include <string>
 #include <thread>
