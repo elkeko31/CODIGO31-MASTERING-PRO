@@ -34,9 +34,11 @@ void set_dynamics(P& p, float low_threshold, float mid_threshold,
     p.dynamics.low = {low_threshold, ratio, attack, release, 6.0F, 0.0F};
     p.dynamics.mid = {mid_threshold, ratio, attack * 0.8F, release, 6.0F, 0.0F};
     p.dynamics.high = {high_threshold, ratio * 0.85F, attack * 0.55F, release * 0.8F, 6.0F, 0.0F};
-    p.dynamics.low_mix = 0.72F;
-    p.dynamics.mid_mix = 0.68F;
-    p.dynamics.high_mix = 0.55F;
+    // These are per-band output trims, not wet/dry controls. Keep unity gain
+    // here so the crossover does not silently attenuate the entire master.
+    p.dynamics.low_mix = 1.0F;
+    p.dynamics.mid_mix = 1.0F;
+    p.dynamics.high_mix = 1.0F;
 }
 
 } // namespace
