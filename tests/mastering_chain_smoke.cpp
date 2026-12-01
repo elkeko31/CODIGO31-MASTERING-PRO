@@ -92,12 +92,22 @@ int main() {
     for (std::size_t i = 0; i < color_output.samples.size(); ++i)
         if (std::abs(color_output.samples[i] - color_input.samples[i]) > 1.0e-7F) return 12;
 
+    // Integrated stereo width=0 must produce a dual-mono signal.
+    p.enable_stereo = true;
+    p.stereo.width = 0.0F;
+    p.stereo.bass_mono_enabled = false;
+    chain.set_parameters(p);
+    if (!chain.process(color_input, color_output)) return 13;
+    for (std::size_t i = 0; i < block_frames; ++i)
+        if (std::abs(color_output.samples[i * 2] - color_output.samples[i * 2 + 1]) > 1.0e-6F)
+            return 14;
+
     AudioBuffer wrong_rate{44100, 2, std::vector<float>(block_frames * 2, 0.0F)};
-    if (chain.process(wrong_rate, bypass_output)) return 13;
+    if (chain.process(wrong_rate, bypass_output)) return 15;
 
     AudioBuffer oversized{sample_rate, 2, std::vector<float>((block_frames + 1) * 2, 0.0F)};
     AudioBuffer oversized_output{sample_rate, 2, std::vector<float>((block_frames + 1) * 2, 0.0F)};
-    if (chain.process(oversized, oversized_output)) return 14;
+    if (chain.process(oversized, oversized_output)) return 16;
 
     std::cout << "Mastering chain smoke test passed\n";
     return 0;
