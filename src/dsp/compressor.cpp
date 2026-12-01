@@ -21,12 +21,13 @@ double soft_knee_gain(const double input_db,const CompressorParameters& p) noexc
 Compressor::Compressor(const std::uint32_t sr) noexcept
  : sample_rate_(std::max<std::uint32_t>(sr,1)) {}
 void Compressor::set_parameters(const CompressorParameters& p) noexcept {
- parameters_.threshold_db=std::clamp(p.threshold_db,-60.0F,0.0F);
- parameters_.ratio=std::clamp(p.ratio,1.0F,20.0F);
- parameters_.attack_ms=std::clamp(p.attack_ms,0.1F,200.0F);
- parameters_.release_ms=std::clamp(p.release_ms,5.0F,2000.0F);
- parameters_.knee_db=std::clamp(p.knee_db,0.0F,24.0F);
- parameters_.makeup_gain_db=std::clamp(p.makeup_gain_db,-24.0F,24.0F);
+ const auto finite_or=[](const float value,const float fallback) noexcept { return std::isfinite(value)?value:fallback; };
+ parameters_.threshold_db=std::clamp(finite_or(p.threshold_db,-18.0F),-60.0F,0.0F);
+ parameters_.ratio=std::clamp(finite_or(p.ratio,3.0F),1.0F,20.0F);
+ parameters_.attack_ms=std::clamp(finite_or(p.attack_ms,10.0F),0.1F,200.0F);
+ parameters_.release_ms=std::clamp(finite_or(p.release_ms,120.0F),5.0F,2000.0F);
+ parameters_.knee_db=std::clamp(finite_or(p.knee_db,6.0F),0.0F,24.0F);
+ parameters_.makeup_gain_db=std::clamp(finite_or(p.makeup_gain_db,0.0F),-24.0F,24.0F);
 }
 const CompressorParameters& Compressor::parameters() const noexcept { return parameters_; }
 CompressorMeter Compressor::meter() const noexcept {
