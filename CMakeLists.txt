@@ -43,6 +43,17 @@ add_executable(codigo31_mastering
 
 target_link_libraries(codigo31_mastering PRIVATE codigo31_dsp)
 
+if(WIN32)
+    add_executable(codigo31_mastering_gui WIN32
+        src/app/windows_gui.cpp
+    )
+    target_link_libraries(codigo31_mastering_gui PRIVATE codigo31_dsp comdlg32)
+    target_compile_definitions(codigo31_mastering_gui PRIVATE UNICODE _UNICODE NOMINMAX)
+    if(MSVC)
+        target_compile_options(codigo31_mastering_gui PRIVATE /W4 /permissive-)
+    endif()
+endif()
+
 enable_testing()
 
 add_executable(codigo31_dsp_smoke tests/dsp_smoke.cpp)
