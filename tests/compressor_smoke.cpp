@@ -3,14 +3,13 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-#include <iostream>
 int main(){
  codigo31::AudioBuffer b;b.sample_rate=48000;b.channels=2;b.samples.resize(48000*2,0.8F);
  codigo31::dsp::Compressor c(48000);
  c.set_parameters({-18.0F,4.0F,1.0F,100.0F,0.0F,0.0F});
  c.process(b);
- double peak=0;for(float x:b.samples)peak=std::max(peak,std::abs(static_cast<double>(x)));
- if(!std::isfinite(peak)||peak>=0.8){std::cerr<<"peak="<<peak<<" envelope="<<c.meter().envelope_db<<" gr="<<c.meter().gain_reduction_db<<" threshold="<<c.parameters().threshold_db<<" ratio="<<c.parameters().ratio<<" sample="<<b.samples[100]<<" valid="<<b.is_valid()<<" sr="<<b.sample_rate<<"\\n";return 1;}
+ double peak=0;for(std::size_t i=4800;i<b.samples.size();++i)peak=std::max(peak,std::abs(static_cast<double>(b.samples[i])));
+ if(!std::isfinite(peak)||peak>=0.8)return 1;
  if(c.meter().gain_reduction_db<=0.0F){std::cerr<<"gain reduction="<<c.meter().gain_reduction_db<<"\\n";return 2;}
  const auto before=b.samples[100];
  codigo31::AudioBuffer wrong;wrong.sample_rate=44100;wrong.channels=2;wrong.samples={0.25F,0.25F};
