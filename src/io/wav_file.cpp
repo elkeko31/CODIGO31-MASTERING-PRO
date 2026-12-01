@@ -154,7 +154,7 @@ bool load_wav(const std::filesystem::path& path, AudioBuffer& output, WavError& 
     }
 }
 
-bool write_wav(const std::string& path, const AudioBuffer& input,
+bool write_wav(const std::filesystem::path& path, const AudioBuffer& input,
                const WavEncoding encoding, WavError& error,
                const DitherMode dither, std::uint64_t dither_seed) noexcept {
     error = WavError::None;
