@@ -21,17 +21,18 @@ bool TruePeakLimiter::prepare(const std::uint32_t sample_rate,
                               const std::size_t maximum_frames) {
     if (sample_rate == 0 || channels == 0 || channels > 8 || maximum_frames == 0) return false;
 
-    const float lookahead = std::clamp(finite_or(parameters_.lookahead_ms, 5.0F), 1.0F, 20.0F);
-    const double requested = std::ceil(static_cast<double>(lookahead) * 0.001 * sample_rate);
-    if (!std::isfinite(requested) || requested < 1.0 ||
-        requested > static_cast<double>(std::numeric_limits<std::size_t>::max() - 4)) return false;
+    // Reserve the full supported lookahead range once. Parameter changes can
+    // then adjust the active delay without allocating on the audio thread.
+    const double maximum_delay = std::ceil(0.020 * sample_rate);
+    if (!std::isfinite(maximum_delay) || maximum_delay < 1.0 ||
+        maximum_delay > static_cast<double>(std::numeric_limits<std::size_t>::max() - 4)) return false;
 
-    const auto delay = static_cast<std::size_t>(requested);
-    if (delay + 4 > std::numeric_limits<std::size_t>::max() / channels) return false;
+    const auto capacity = static_cast<std::size_t>(maximum_delay);
+    if (capacity + 1 > std::numeric_limits<std::size_t>::max() / channels) return false;
     try {
-        delay_ring_.assign((delay + 1) * channels, 0.0F);
-        peak_indices_.assign(delay + 4, 0);
-        peak_values_.assign(delay + 4, 0.0F);
+        delay_ring_.assign((capacity + 1) * channels, 0.0F);
+        peak_indices_.assign(capacity + 4, 0);
+        peak_values_.assign(capacity + 4, 0.0F);
     } catch (...) {
         delay_ring_.clear();
         peak_indices_.clear();
@@ -44,8 +45,8 @@ bool TruePeakLimiter::prepare(const std::uint32_t sample_rate,
     sample_rate_ = sample_rate;
     channels_ = channels;
     maximum_frames_ = maximum_frames;
-    lookahead_frames_ = delay;
-    ring_frames_ = delay + 1;
+    lookahead_frames_ = 0;
+    ring_frames_ = 0;
     set_parameters(parameters_);
     reset();
     return true;
@@ -56,6 +57,13 @@ void TruePeakLimiter::set_parameters(const TruePeakLimiterParameters& p) noexcep
     parameters_.lookahead_ms = std::clamp(finite_or(p.lookahead_ms, 5.0F), 1.0F, 20.0F);
     parameters_.release_ms = std::clamp(finite_or(p.release_ms, 80.0F), 10.0F, 1000.0F);
     if (sample_rate_ != 0) {
+        const double requested = std::ceil(0.001 * parameters_.lookahead_ms * sample_rate_);
+        const auto new_delay = static_cast<std::size_t>(std::max(1.0, requested));
+        if (new_delay != lookahead_frames_ && new_delay + 1 <= delay_ring_.size() / channels_) {
+            lookahead_frames_ = new_delay;
+            ring_frames_ = new_delay + 1;
+            reset();
+        }
         const double samples = std::max(1.0, 0.001 * parameters_.release_ms * sample_rate_);
         release_coefficient_ = static_cast<float>(std::exp(-1.0 / samples));
     }
