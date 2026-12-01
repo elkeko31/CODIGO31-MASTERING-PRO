@@ -12,7 +12,8 @@ GainStage::GainStage(const float gain_db) noexcept {
 void GainStage::set_gain_db(const float gain_db) noexcept {
     constexpr float min_db = -120.0F;
     constexpr float max_db = 24.0F;
-    gain_db_ = std::clamp(gain_db, min_db, max_db);
+    const float safe_gain_db = std::isfinite(gain_db) ? gain_db : 0.0F;
+    gain_db_ = std::clamp(safe_gain_db, min_db, max_db);
     linear_gain_ = std::pow(10.0F, gain_db_ / 20.0F);
 }
 
@@ -30,7 +31,12 @@ void GainStage::process(AudioBuffer& buffer) const noexcept {
     }
 
     for (float& sample : buffer.samples) {
-        sample *= linear_gain_;
+        if (!std::isfinite(sample)) {
+            sample = 0.0F;
+            continue;
+        }
+        const float processed = sample * linear_gain_;
+        sample = std::isfinite(processed) ? processed : 0.0F;
     }
 }
 
