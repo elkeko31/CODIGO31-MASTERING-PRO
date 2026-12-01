@@ -64,12 +64,40 @@ int main() {
     if (!std::equal(bypass_input.samples.begin(), bypass_input.samples.end(),
                     bypass_output.samples.begin())) return 7;
 
+    // Integrated harmonic color must affect the signal when enabled.
+    p.enable_color = true;
+    p.color.drive_db = 18.0F;
+    p.color.mix = 1.0F;
+    chain.set_parameters(p);
+    AudioBuffer color_input{sample_rate, 2, std::vector<float>(block_frames * 2)};
+    AudioBuffer color_output{sample_rate, 2, std::vector<float>(block_frames * 2, 0.0F)};
+    for (std::size_t i = 0; i < block_frames; ++i) {
+        const float x = 0.7F * std::sin(2.0F * 3.141592653589793F * 997.0F *
+                                        static_cast<float>(i) / sample_rate);
+        color_input.samples[i * 2] = color_input.samples[i * 2 + 1] = x;
+    }
+    if (!chain.process(color_input, color_output)) return 8;
+    bool color_changed = false;
+    for (std::size_t i = 0; i < color_output.samples.size(); ++i) {
+        if (!std::isfinite(color_output.samples[i])) return 9;
+        if (std::abs(color_output.samples[i] - color_input.samples[i]) > 1.0e-4F)
+            color_changed = true;
+    }
+    if (!color_changed) return 10;
+
+    // Color wet/dry at zero mix is exactly transparent.
+    p.color.mix = 0.0F;
+    chain.set_parameters(p);
+    if (!chain.process(color_input, color_output)) return 11;
+    for (std::size_t i = 0; i < color_output.samples.size(); ++i)
+        if (std::abs(color_output.samples[i] - color_input.samples[i]) > 1.0e-7F) return 12;
+
     AudioBuffer wrong_rate{44100, 2, std::vector<float>(block_frames * 2, 0.0F)};
-    if (chain.process(wrong_rate, bypass_output)) return 8;
+    if (chain.process(wrong_rate, bypass_output)) return 13;
 
     AudioBuffer oversized{sample_rate, 2, std::vector<float>((block_frames + 1) * 2, 0.0F)};
     AudioBuffer oversized_output{sample_rate, 2, std::vector<float>((block_frames + 1) * 2, 0.0F)};
-    if (chain.process(oversized, oversized_output)) return 9;
+    if (chain.process(oversized, oversized_output)) return 14;
 
     std::cout << "Mastering chain smoke test passed\n";
     return 0;
