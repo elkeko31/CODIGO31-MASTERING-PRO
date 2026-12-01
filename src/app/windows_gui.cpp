@@ -191,7 +191,7 @@ void start_render(HWND hwnd) {
                         const wchar_t* format = encoding == WavEncoding::Pcm16 ? L"PCM 16-bit" :
                             encoding == WavEncoding::Pcm32 ? L"PCM 32-bit" :
                             encoding == WavEncoding::Float32 ? L"Float 32-bit" : L"PCM 24-bit";
-                        swprintf_s(details, L"MASTER CREADO\n\nPreset: %s\nFormato: %s\nSample rate: %u Hz\nCanales: %u\nDuración: %.2f s\n\nANTES\nPeak: %.2f dBFS\nLUFS integrados: %.2f\n\nDESPUÉS\nPeak: %.2f dBFS\nLUFS integrados: %.2f\nTrue peak estimado: %.2f dBFS\n\nNota: el true peak mostrado es una estimación diagnóstica, no una medición certificada BS.1770.",
+                        swprintf_s(details, L"MASTER CREADO\r\n\r\nPreset: %s\r\nFormato: %s\r\nSample rate: %u Hz\r\nCanales: %u\r\nDuración: %.2f s\r\n\r\nANTES\r\nPeak: %.2f dBFS\r\nLUFS integrados: %.2f\r\n\r\nDESPUÉS\r\nPeak: %.2f dBFS\r\nLUFS integrados: %.2f\r\nTrue peak estimado: %.2f dBFS\r\n\r\nNota: el true peak mostrado es una estimación diagnóstica, no una medición certificada BS.1770.",
                             std::wstring(mastering_preset_name(preset), mastering_preset_name(preset) + std::char_traits<char>::length(mastering_preset_name(preset))).c_str(),
                             format, input.sample_rate, input.channels,
                             static_cast<double>(total_frames) / input.sample_rate,
