@@ -15,6 +15,7 @@
 #include <filesystem>
 #include <cwchar>
 #include <iterator>
+#include <utility>
 #include <memory>
 #include <string>
 #include <thread>
