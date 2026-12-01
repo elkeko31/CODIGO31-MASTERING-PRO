@@ -40,6 +40,8 @@ HWND g_report = nullptr;
 HWND g_render = nullptr;
 HFONT g_font = nullptr;
 HFONT g_title_font = nullptr;
+HBRUSH g_window_brush = nullptr;
+HBRUSH g_edit_brush = nullptr;
 std::thread g_worker;
 std::atomic_bool g_busy{false};
 bool g_close_when_done = false;
@@ -208,6 +210,8 @@ void start_render(HWND hwnd) {
 LRESULT CALLBACK window_proc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lparam) {
     switch (message) {
     case WM_CREATE: {
+        g_window_brush = CreateSolidBrush(RGB(17, 19, 23));
+        g_edit_brush = CreateSolidBrush(RGB(29, 32, 38));
         g_font = CreateFontW(-18, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
             OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Segoe UI");
         g_title_font = CreateFontW(-29, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
@@ -250,6 +254,24 @@ LRESULT CALLBACK window_proc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lpar
         SendMessageW(g_render, WM_SETFONT, reinterpret_cast<WPARAM>(g_title_font), TRUE);
         return 0;
     }
+    case WM_CTLCOLORSTATIC: {
+        HDC dc = reinterpret_cast<HDC>(wparam);
+        SetTextColor(dc, RGB(225, 190, 92));
+        SetBkColor(dc, RGB(17, 19, 23));
+        return reinterpret_cast<INT_PTR>(g_window_brush);
+    }
+    case WM_CTLCOLOREDIT: {
+        HDC dc = reinterpret_cast<HDC>(wparam);
+        SetTextColor(dc, RGB(242, 242, 242));
+        SetBkColor(dc, RGB(29, 32, 38));
+        return reinterpret_cast<INT_PTR>(g_edit_brush);
+    }
+    case WM_CTLCOLORLISTBOX: {
+        HDC dc = reinterpret_cast<HDC>(wparam);
+        SetTextColor(dc, RGB(242, 242, 242));
+        SetBkColor(dc, RGB(29, 32, 38));
+        return reinterpret_cast<INT_PTR>(g_edit_brush);
+    }
     case WM_COMMAND:
         switch (LOWORD(wparam)) {
         case ID_BROWSE_SOURCE: browse_source(hwnd); return 0;
@@ -283,6 +305,8 @@ LRESULT CALLBACK window_proc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lpar
     case WM_DESTROY:
         if (g_font) DeleteObject(g_font);
         if (g_title_font) DeleteObject(g_title_font);
+        if (g_window_brush) DeleteObject(g_window_brush);
+        if (g_edit_brush) DeleteObject(g_edit_brush);
         PostQuitMessage(0);
         return 0;
     }
@@ -297,7 +321,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show_command) {
     wc.hInstance = instance;
     wc.lpszClassName = class_name;
     wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-    wc.hbrBackground = CreateSolidBrush(RGB(17, 19, 23));
+    wc.hbrBackground = GetSysColorBrush(COLOR_WINDOW);
     wc.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
     if (!RegisterClassW(&wc)) return 1;
 
@@ -313,6 +337,5 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show_command) {
         TranslateMessage(&message);
         DispatchMessageW(&message);
     }
-    DeleteObject(wc.hbrBackground);
     return static_cast<int>(message.wParam);
 }
