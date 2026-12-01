@@ -49,7 +49,7 @@ private:
     std::uint32_t channels_ = 0;
     std::size_t maximum_frames_ = 0;
     MasteringChainParameters parameters_{};
-    std::array<BiquadFilter, 4> eq_{};
+    std::array<BiquadFilter, 4> eq_{BiquadFilter{}, BiquadFilter{}, BiquadFilter{}, BiquadFilter{}};
     ThreeBandDynamics dynamics_{};
     TruePeakLimiter limiter_{};
     AudioBuffer eq_buffer_{};
