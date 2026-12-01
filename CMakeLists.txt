@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 
 project(Codigo31MasteringPro
-    VERSION 0.2.0
+    VERSION 0.3.0
     DESCRIPTION "CPU-first mastering DSP core for Código31"
     LANGUAGES CXX
 )
@@ -9,6 +9,11 @@ project(Codigo31MasteringPro
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+if(MSVC)
+    # Ship a self-contained Windows executable without requiring a separate VC++ runtime install.
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
 
 add_library(codigo31_dsp
     src/dsp/gain_stage.cpp
