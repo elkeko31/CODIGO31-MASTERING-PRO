@@ -16,6 +16,7 @@ add_library(codigo31_dsp
     src/dsp/audio_analyzer.cpp
     src/dsp/biquad_filter.cpp
     src/dsp/compressor.cpp
+    src/dsp/three_band_crossover.cpp
 )
 
 target_include_directories(codigo31_dsp
@@ -60,3 +61,7 @@ add_test(NAME codigo31_eq_response_smoke COMMAND codigo31_eq_response_smoke)
 add_executable(codigo31_compressor_smoke tests/compressor_smoke.cpp)
 target_link_libraries(codigo31_compressor_smoke PRIVATE codigo31_dsp)
 add_test(NAME codigo31_compressor_smoke COMMAND codigo31_compressor_smoke)
+
+add_executable(codigo31_three_band_crossover_smoke tests/three_band_crossover_smoke.cpp)
+target_link_libraries(codigo31_three_band_crossover_smoke PRIVATE codigo31_dsp)
+add_test(NAME codigo31_three_band_crossover_smoke COMMAND codigo31_three_band_crossover_smoke)
