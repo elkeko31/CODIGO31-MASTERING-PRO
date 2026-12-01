@@ -1,5 +1,7 @@
 #include "codigo31/dsp/true_peak_limiter.hpp"
 
+#include <algorithm>
+
 #include <cmath>
 #include <iostream>
 #include <vector>
