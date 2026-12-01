@@ -81,7 +81,8 @@ float TruePeakLimiter::estimate_window_peak() const noexcept {
             const auto at = [&](const long offset) noexcept {
                 long index = static_cast<long>(n) + offset;
                 index = std::clamp(index, 0L, static_cast<long>(ring_frames_ - 1));
-                const std::size_t frame = (write_frame_ + static_cast<std::size_t>(index)) % ring_frames_;
+                const std::size_t oldest = (write_frame_ + 1) % ring_frames_;
+                const std::size_t frame = (oldest + static_cast<std::size_t>(index)) % ring_frames_;
                 const float value = ring_sample(frame, ch);
                 return std::isfinite(value) ? value : 0.0F;
             };
