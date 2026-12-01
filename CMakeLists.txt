@@ -39,3 +39,9 @@ add_executable(codigo31_dsp_smoke
     tests/audio_analyzer_smoke.cpp)
 target_link_libraries(codigo31_dsp_smoke PRIVATE codigo31_dsp)
 add_test(NAME codigo31_dsp_smoke COMMAND codigo31_dsp_smoke)
+
+add_executable(codigo31_analyzer_smoke
+    tests/audio_analyzer_smoke.cpp
+)
+target_link_libraries(codigo31_analyzer_smoke PRIVATE codigo31_dsp)
+add_test(NAME codigo31_analyzer_smoke COMMAND codigo31_analyzer_smoke)
