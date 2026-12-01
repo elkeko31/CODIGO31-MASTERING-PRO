@@ -19,6 +19,7 @@ add_library(codigo31_dsp
     src/dsp/three_band_crossover.cpp
     src/dsp/three_band_dynamics.cpp
     src/dsp/true_peak_limiter.cpp
+    src/dsp/harmonic_color.cpp
     src/dsp/mastering_chain.cpp
 )
 
@@ -80,3 +81,7 @@ add_test(NAME codigo31_true_peak_limiter_smoke COMMAND codigo31_true_peak_limite
 add_executable(codigo31_mastering_chain_smoke tests/mastering_chain_smoke.cpp)
 target_link_libraries(codigo31_mastering_chain_smoke PRIVATE codigo31_dsp)
 add_test(NAME codigo31_mastering_chain_smoke COMMAND codigo31_mastering_chain_smoke)
+
+add_executable(codigo31_harmonic_color_smoke tests/harmonic_color_smoke.cpp)
+target_link_libraries(codigo31_harmonic_color_smoke PRIVATE codigo31_dsp)
+add_test(NAME codigo31_harmonic_color_smoke COMMAND codigo31_harmonic_color_smoke)
