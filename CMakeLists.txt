@@ -18,6 +18,8 @@ add_library(codigo31_dsp
     src/dsp/compressor.cpp
     src/dsp/three_band_crossover.cpp
     src/dsp/three_band_dynamics.cpp
+    src/dsp/true_peak_limiter.cpp
+    src/dsp/mastering_chain.cpp
 )
 
 target_include_directories(codigo31_dsp
@@ -70,3 +72,11 @@ add_test(NAME codigo31_three_band_crossover_smoke COMMAND codigo31_three_band_cr
 add_executable(codigo31_three_band_dynamics_smoke tests/three_band_dynamics_smoke.cpp)
 target_link_libraries(codigo31_three_band_dynamics_smoke PRIVATE codigo31_dsp)
 add_test(NAME codigo31_three_band_dynamics_smoke COMMAND codigo31_three_band_dynamics_smoke)
+
+add_executable(codigo31_true_peak_limiter_smoke tests/true_peak_limiter_smoke.cpp)
+target_link_libraries(codigo31_true_peak_limiter_smoke PRIVATE codigo31_dsp)
+add_test(NAME codigo31_true_peak_limiter_smoke COMMAND codigo31_true_peak_limiter_smoke)
+
+add_executable(codigo31_mastering_chain_smoke tests/mastering_chain_smoke.cpp)
+target_link_libraries(codigo31_mastering_chain_smoke PRIVATE codigo31_dsp)
+add_test(NAME codigo31_mastering_chain_smoke COMMAND codigo31_mastering_chain_smoke)
