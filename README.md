@@ -1,26 +1,26 @@
 # CÓDIGO31 MASTERING PRO
 
-A native audio mastering engine designed for Regional Mexicano production on Windows 11.
+A CPU-first native DSP engine for Regional Mexicano mastering on Windows 11.
 
-## Project goals
+## Current engineering status
 
-- Build a reliable, CPU-first mastering engine for modest Windows PCs.
-- Prioritize transparent gain staging, metering, EQ, dynamics and true-peak limiting.
-- Provide genre-aware starting points for Banda, Norteño, Sierreño, Cumbia and Regional Mexicano ballads.
-- Keep the DSP core independent from the future desktop interface and plugin wrappers.
-- Preserve clear licensing records for every third-party component.
+This repository is an early DSP prototype, **not yet a finished mastering application**.
 
-## Current status
-
-**Phase 0 — Foundation**
-
-This repository starts with a dependency-free C++ DSP core scaffold:
+Implemented source modules:
 - Interleaved floating-point audio buffer model.
-- Gain stage with dB/linear conversion.
-- Peak and sample-peak metering.
-- CMake build and a small smoke-test executable.
+- Gain stage and sample-peak meter.
+- Offline audio analysis: RMS, sample peak, near-full-scale sample count, BS.1770-style gated loudness estimate for mono/stereo, and **estimated** 4x cubic-interpolated true peak.
+- Parametric biquad EQ: low-pass, high-pass, peak, low shelf and high shelf.
+- Broadband feed-forward compressor with stereo-linked peak detection, attack/release smoothing, soft knee and makeup gain.
 
-This is an engineering foundation, not yet a complete mastering application. No audio file import/export, graphical interface, loudness normalization or true-peak limiter is claimed at this stage.
+Automated CI currently builds the C++20 core on Windows and Linux and runs smoke tests. A green CI run verifies compilation and those tests only; it does not certify mastering quality or standards compliance.
+
+## Important measurement limitations
+
+- The true-peak value is an estimate from cubic interpolation, not a standards-certified oversampled true-peak meter.
+- Loudness is currently a BS.1770-style implementation and has not yet been validated against a conformance test suite or reference meter. Do not treat it as certified EBU R128/ITU-R BS.1770 output.
+- The analyzer allocates working memory and is intended for offline analysis, not a real-time audio callback.
+- The field `clipped_samples` currently counts samples at or above approximately -0.01 dBFS (0.999 linear), so it is a near-full-scale warning count rather than a strict count of samples above 0 dBFS.
 
 ## Build (Windows 11)
 
@@ -28,35 +28,35 @@ Requirements:
 - CMake 3.20+
 - A C++20 compiler (Visual Studio 2022 recommended)
 
-From a Developer PowerShell:
+From Developer PowerShell:
 
 ```powershell
 cmake -S . -B build -A x64
 cmake --build build --config Release
-.uild\Release\codigo31_mastering.exe
+ctest --test-dir build -C Release --output-on-failure
+.\build\Release\codigo31_mastering.exe
 ```
 
-If using a single-configuration generator, run the executable from the corresponding build output directory.
+For a single-configuration generator, use the corresponding build output directory.
 
 ## Planned modules
 
-1. Audio I/O and session model
-2. Analysis: sample peak, true peak, RMS and integrated loudness
-3. Parametric and dynamic EQ
-4. Broadband and multiband dynamics
-5. Stereo field and low-frequency management
-6. Harmonic color (tape/tube/soft clipping)
-7. True-peak limiter, oversampling and dither
-8. Reference comparison, A/B and export
-9. Windows desktop application
-10. VST3 integration
+1. Audio file import/export and session model
+2. Reference-grade loudness and true-peak validation
+3. Multiband dynamics with stable crossover/recombination
+4. Stereo field and low-frequency management
+5. Harmonic color (tape/tube/soft clipping)
+6. True-peak limiter, oversampling and dither
+7. Reference comparison, A/B and export
+8. Windows desktop interface
+9. VST3 integration
 
-## Licensing policy
+## Licensing
 
-The project will keep original Código31 code separate from third-party code. Before importing any external implementation, its license and dependency licenses must be reviewed and recorded in `THIRD_PARTY_NOTICES.md`.
+No project-level `LICENSE` file has been added yet. Until one is selected, the repository's reuse and redistribution terms are not clearly declared; do not assume the project is MIT or otherwise open-source licensed.
 
-Granite Limiter was identified as a possible MIT-licensed reference/component; no source has been copied into this repository yet. Projects with unverified licensing, or licenses with source-distribution obligations, will not be copied without an explicit compatibility review.
+No third-party source code is currently vendored. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the review policy and research references. In particular, AGPL-licensed code and projects with unverified licenses must not be copied without an explicit compatibility review.
 
 ## Product direction
 
-Initial target: **Windows 11 x64 standalone**. The DSP core is being designed so a desktop UI and a VST3 wrapper can be added without rewriting the audio processing layer.
+Initial target: **Windows 11 x64 standalone**, with a DSP core designed so a desktop UI and VST3 wrapper can be added later.
