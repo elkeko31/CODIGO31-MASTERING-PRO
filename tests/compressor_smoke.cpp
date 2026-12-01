@@ -1,6 +1,7 @@
 #include "codigo31/audio_buffer.hpp"
 #include "codigo31/dsp/compressor.hpp"
 #include <cmath>
+#include <limits>
 int main(){
  codigo31::AudioBuffer b;b.sample_rate=48000;b.channels=2;b.samples.resize(48000*2,0.8F);
  codigo31::dsp::Compressor c(48000);
@@ -12,5 +13,10 @@ int main(){
  const auto before=b.samples[100];
  codigo31::AudioBuffer wrong;wrong.sample_rate=44100;wrong.channels=2;wrong.samples={0.25F,0.25F};
  c.process(wrong);if(std::abs(wrong.samples[0]-0.25F)>1e-6F)return 3;
- (void)before;return 0;
+ (void)before;
+ const float nan=std::numeric_limits<float>::quiet_NaN();
+ c.set_parameters({nan,nan,nan,nan,nan,nan});
+ const auto& p=c.parameters();
+ if(!std::isfinite(p.threshold_db)||!std::isfinite(p.ratio)||!std::isfinite(p.attack_ms)||!std::isfinite(p.release_ms)||!std::isfinite(p.knee_db)||!std::isfinite(p.makeup_gain_db))return 4;
+ return 0;
 }
