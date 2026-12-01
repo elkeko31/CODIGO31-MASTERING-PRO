@@ -152,7 +152,8 @@ bool write_wav(const std::string& path, const AudioBuffer& input,
                                encoding == WavEncoding::Pcm32 || encoding == WavEncoding::Float32 ? 32 : 0;
     if (bits == 0) { error = WavError::UnsupportedFormat; return false; }
     const std::uint64_t data_bytes = static_cast<std::uint64_t>(input.samples.size()) * (bits / 8U);
-    if (data_bytes > std::numeric_limits<std::uint32_t>::max() - 36ULL) {
+    const std::uint32_t padding_bytes = static_cast<std::uint32_t>(data_bytes & 1ULL);
+    if (data_bytes + 36ULL + padding_bytes > std::numeric_limits<std::uint32_t>::max()) {
         error = WavError::FileTooLarge; return false;
     }
     const auto block_align = static_cast<std::uint16_t>(input.channels * (bits / 8U));
@@ -163,7 +164,7 @@ bool write_wav(const std::string& path, const AudioBuffer& input,
     try {
         std::ofstream file(path, std::ios::binary | std::ios::trunc);
         if (!file) { error = WavError::OpenFailed; return false; }
-        file.write("RIFF", 4); put32(file, static_cast<std::uint32_t>(36ULL + data_bytes));
+        file.write("RIFF", 4); put32(file, static_cast<std::uint32_t>(36ULL + data_bytes + padding_bytes));
         file.write("WAVEfmt ", 8); put32(file, 16);
         put16(file, encoding == WavEncoding::Float32 ? 3 : 1);
         put16(file, static_cast<std::uint16_t>(input.channels));
@@ -192,6 +193,7 @@ bool write_wav(const std::string& path, const AudioBuffer& input,
                 put32(file, static_cast<std::uint32_t>(q));
             }
         }
+        if (padding_bytes != 0) file.put('\0');
         if (!file) { error = WavError::WriteFailed; return false; }
         return true;
     } catch (...) {
