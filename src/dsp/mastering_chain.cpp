@@ -16,10 +16,12 @@ bool MasteringChain::prepare(const std::uint32_t sample_rate,
         eq_buffer_.samples.assign(sample_count, 0.0F);
         dynamics_buffer_.samples.assign(sample_count, 0.0F);
         color_buffer_.samples.assign(sample_count, 0.0F);
+        stereo_buffer_.samples.assign(sample_count, 0.0F);
     } catch (...) {
         eq_buffer_.samples.clear();
         dynamics_buffer_.samples.clear();
         color_buffer_.samples.clear();
+        stereo_buffer_.samples.clear();
         sample_rate_ = channels_ = 0;
         maximum_frames_ = 0;
         return false;
@@ -28,12 +30,13 @@ bool MasteringChain::prepare(const std::uint32_t sample_rate,
     sample_rate_ = sample_rate;
     channels_ = channels;
     maximum_frames_ = maximum_frames;
-    eq_buffer_.sample_rate = dynamics_buffer_.sample_rate = color_buffer_.sample_rate = sample_rate;
-    eq_buffer_.channels = dynamics_buffer_.channels = color_buffer_.channels = channels;
+    eq_buffer_.sample_rate = dynamics_buffer_.sample_rate = color_buffer_.sample_rate = stereo_buffer_.sample_rate = sample_rate;
+    eq_buffer_.channels = dynamics_buffer_.channels = color_buffer_.channels = stereo_buffer_.channels = channels;
 
     for (auto& filter : eq_) filter = BiquadFilter(sample_rate, channels);
     if (!dynamics_.prepare(sample_rate, channels, maximum_frames) ||
         !color_.prepare(sample_rate, channels, maximum_frames) ||
+        (channels == 2 && !stereo_.prepare(sample_rate, channels, maximum_frames)) ||
         !limiter_.prepare(sample_rate, channels, maximum_frames)) {
         sample_rate_ = channels_ = 0;
         maximum_frames_ = 0;
@@ -49,6 +52,7 @@ void MasteringChain::set_parameters(const MasteringChainParameters& parameters) 
     for (std::size_t i = 0; i < eq_.size(); ++i) eq_[i].configure(parameters_.eq[i]);
     dynamics_.set_parameters(parameters_.dynamics);
     color_.set_parameters(parameters_.color);
+    stereo_.set_parameters(parameters_.stereo);
     limiter_.set_parameters(parameters_.limiter);
 }
 
@@ -60,6 +64,7 @@ void MasteringChain::reset() noexcept {
     for (auto& filter : eq_) filter.reset();
     dynamics_.reset();
     color_.reset();
+    stereo_.reset();
     limiter_.reset();
 }
 
@@ -74,6 +79,7 @@ bool MasteringChain::process(const AudioBuffer& input, AudioBuffer& output) noex
     eq_buffer_.samples.resize(sample_count);
     dynamics_buffer_.samples.resize(sample_count);
     color_buffer_.samples.resize(sample_count);
+    stereo_buffer_.samples.resize(sample_count);
 
     if (parameters_.enable_eq) {
         for (auto& filter : eq_) filter.process(eq_buffer_);
@@ -88,6 +94,11 @@ bool MasteringChain::process(const AudioBuffer& input, AudioBuffer& output) noex
     if (parameters_.enable_color) {
         if (!color_.process(*current, color_buffer_)) return false;
         current = &color_buffer_;
+    }
+
+    if (parameters_.enable_stereo) {
+        if (!stereo_.process(*current, stereo_buffer_)) return false;
+        current = &stereo_buffer_;
     }
 
     if (parameters_.enable_limiter) {
