@@ -12,7 +12,11 @@ Implemented source modules:
 - Offline audio analysis: RMS, sample peak, near-full-scale sample count, BS.1770-style gated loudness estimate for mono/stereo, and **estimated** 4x cubic-interpolated true peak.
 - Parametric biquad EQ: low-pass, high-pass, peak, low shelf and high shelf.
 - Broadband feed-forward compressor with stereo-linked peak detection, attack/release smoothing, soft knee and makeup gain.
-- Three-band Linkwitz-Riley 4th-order crossover (low/mid/high) with caller-preallocated output buffers and no allocations in the processing loop. Multiband compression and full mastering-chain integration are still pending.
+- Three-band Linkwitz-Riley 4th-order crossover with independent low/mid/high compression and blend controls.
+- CPU-first mastering chain: four-band EQ → three-band dynamics → optional harmonic color → optional stereo width/bass mono → linked-channel lookahead limiter.
+- Harmonic Color: adjustable soft saturation and mix. This is an original memoryless saturation effect, not a circuit-modelled tape/tube emulation.
+- Stereo Engine: mid/side width and low-frequency side reduction; stereo-only stage, bypassed by default.
+- Seven DSP preset profiles: Neutral, Regional Banda, Norteño, Sierreño, Cumbia, Balada and Regional Mexicano moderno. Profiles are conservative starting points, not automatic genre recognition.
 
 Automated CI currently builds the C++20 core on Windows and Linux and runs smoke tests. A green CI run verifies compilation and those tests only; it does not certify mastering quality or standards compliance.
 
