@@ -10,7 +10,7 @@ int main(){
  c.set_parameters({-18.0F,4.0F,1.0F,100.0F,0.0F,0.0F});
  c.process(b);
  double peak=0;for(float x:b.samples)peak=std::max(peak,std::abs(static_cast<double>(x)));
- if(!std::isfinite(peak)||peak>=0.8){std::cerr<<"peak="<<peak<<"\\n";return 1;}
+ if(!std::isfinite(peak)||peak>=0.8){std::cerr<<"peak="<<peak<<" envelope="<<c.meter().envelope_db<<" gr="<<c.meter().gain_reduction_db<<" threshold="<<c.parameters().threshold_db<<" ratio="<<c.parameters().ratio<<" sample="<<b.samples[100]<<" valid="<<b.is_valid()<<" sr="<<b.sample_rate<<"\\n";return 1;}
  if(c.meter().gain_reduction_db<=0.0F){std::cerr<<"gain reduction="<<c.meter().gain_reduction_db<<"\\n";return 2;}
  const auto before=b.samples[100];
  codigo31::AudioBuffer wrong;wrong.sample_rate=44100;wrong.channels=2;wrong.samples={0.25F,0.25F};
