@@ -37,7 +37,6 @@ void Compressor::process(AudioBuffer& buffer) noexcept {
  if(!buffer.is_valid()||buffer.sample_rate!=sample_rate_)return;
  const double attack=std::exp(-1.0/(0.001*parameters_.attack_ms*sample_rate_));
  const double release=std::exp(-1.0/(0.001*parameters_.release_ms*sample_rate_));
- const double makeup=db_to_linear(parameters_.makeup_gain_db);
  for(std::size_t frame=0;frame<buffer.frame_count();++frame) {
   double detector=0.0;
   for(std::size_t ch=0;ch<buffer.channels;++ch) {
@@ -48,7 +47,7 @@ void Compressor::process(AudioBuffer& buffer) noexcept {
   envelope_=coefficient*envelope_+(1.0-coefficient)*detector;
   const double input_db=linear_to_db(envelope_);
   const double reduction=soft_knee_gain(input_db,parameters_);
-  gain_reduction_db_=-reduction;
+  gain_reduction_db_=reduction;
   const double gain=db_to_linear(reduction+parameters_.makeup_gain_db);
   for(std::size_t ch=0;ch<buffer.channels;++ch) {
    const std::size_t i=frame*buffer.channels+ch;
