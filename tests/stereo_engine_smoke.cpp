@@ -1,5 +1,6 @@
 #include "codigo31/dsp/stereo_engine.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <vector>
