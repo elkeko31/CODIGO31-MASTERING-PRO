@@ -7,9 +7,14 @@ BiquadFilter::BiquadFilter(const std::uint32_t sr,const std::uint32_t ch) noexce
  : sample_rate_(std::max<std::uint32_t>(sr,1)),channels_(std::clamp<std::uint32_t>(ch,1,8)) {}
 void BiquadFilter::configure(const FilterParameters& p) noexcept {
  const double nyquist=static_cast<double>(sample_rate_)*0.5;
- const double f=std::clamp(static_cast<double>(p.frequency_hz),10.0,nyquist*0.95);
- const double q=std::clamp(static_cast<double>(p.q),0.1,18.0);
- const double gain=std::clamp(static_cast<double>(p.gain_db),-24.0,24.0);
+ const double max_frequency=std::max(0.01,nyquist*0.95);
+ const double min_frequency=std::min(10.0,max_frequency);
+ const double requested_frequency=std::isfinite(p.frequency_hz)?static_cast<double>(p.frequency_hz):1000.0;
+ const double requested_q=std::isfinite(p.q)?static_cast<double>(p.q):0.707;
+ const double requested_gain=std::isfinite(p.gain_db)?static_cast<double>(p.gain_db):0.0;
+ const double f=std::clamp(requested_frequency,min_frequency,max_frequency);
+ const double q=std::clamp(requested_q,0.1,18.0);
+ const double gain=std::clamp(requested_gain,-24.0,24.0);
  const double w=2.0*kPi*f/static_cast<double>(sample_rate_),c=std::cos(w),s=std::sin(w);
  const double alpha=s/(2.0*q),A=std::pow(10.0,gain/40.0);
  double b0=1,b1=0,b2=0,a0=1,a1=0,a2=0;
