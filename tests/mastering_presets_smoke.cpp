@@ -1,9 +1,11 @@
 #include "codigo31/dsp/mastering_presets.hpp"
+#include "codigo31/audio_buffer.hpp"
 
 #include <cmath>
 #include <cstdint>
 #include <iostream>
 #include <string>
+#include <vector>
 
 int main() {
     using namespace codigo31::dsp;
