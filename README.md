@@ -15,6 +15,16 @@ Implemented source modules:
 
 Automated CI currently builds the C++20 core on Windows and Linux and runs smoke tests. A green CI run verifies compilation and those tests only; it does not certify mastering quality or standards compliance.
 
+## Interface design reference
+
+The visual direction for the Windows desktop application is documented in [docs/ui-reference.svg](docs/ui-reference.svg).
+
+![CÓDIGO31 MASTERING PRO interface concept](docs/ui-reference.svg)
+
+Design direction: charcoal/black surfaces, restrained gold accents, a large stereo waveform, Smart Analyzer spectrum and meters, a modular mastering chain, A/B reference comparison, and WAV/FLAC export controls.
+
+**This image is a design reference only.** It is not a screenshot of a working application; the desktop interface and the audio import/export workflow have not been implemented yet. Meter values shown in the concept are placeholders, not measured audio results.
+
 ## Important measurement limitations
 
 - The true-peak value is an estimate from cubic interpolation, not a standards-certified oversampled true-peak meter.
