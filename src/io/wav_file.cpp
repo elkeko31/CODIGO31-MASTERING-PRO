@@ -4,6 +4,7 @@
 #include <bit>
 #include <cmath>
 #include <cstddef>
+#include <cstring>
 #include <cstdint>
 #include <fstream>
 #include <limits>
@@ -112,7 +113,7 @@ bool load_wav(const std::string& path, AudioBuffer& output, WavError& error) noe
             float value = 0.0F;
             if (format == 3) {
                 const std::uint32_t raw = u32(bytes, p);
-                value = std::bit_cast<float>(raw);
+                std::memcpy(&value, &raw, sizeof(value));
                 if (!std::isfinite(value)) { error = WavError::InvalidAudioData; return false; }
             } else if (bits == 16) {
                 const auto raw = static_cast<std::int16_t>(u16(bytes, p));
@@ -172,7 +173,9 @@ bool write_wav(const std::string& path, const AudioBuffer& input,
         for (const float sample : input.samples) {
             if (encoding == WavEncoding::Float32) {
                 const float finite = std::isfinite(sample) ? sample : 0.0F;
-                put32(file, std::bit_cast<std::uint32_t>(finite));
+                std::uint32_t raw = 0;
+                std::memcpy(&raw, &finite, sizeof(raw));
+                put32(file, raw);
                 continue;
             }
             const double x = std::clamp(std::isfinite(sample) ? static_cast<double>(sample) : 0.0, -1.0, 1.0);
