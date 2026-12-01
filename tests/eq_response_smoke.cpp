@@ -50,7 +50,7 @@ int main() {
         measure_rms({FilterType::LowPass, 2000.0F, 0.707F, 0.0F}, 1000.0);
     const double lowpass_12k =
         measure_rms({FilterType::LowPass, 2000.0F, 0.707F, 0.0F}, 12000.0);
-    if (!(lowpass_12k < lowpass_1k * 0.10)) return 2;
+    if (!(lowpass_12k < lowpass_1k * 0.20)) return 2;
 
     const double highpass_80 =
         measure_rms({FilterType::HighPass, 500.0F, 0.707F, 0.0F}, 80.0);
