@@ -302,6 +302,16 @@ LRESULT CALLBACK window_proc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lpar
         for (HWND control : {g_source, source_button, g_preset, g_format, g_output, output_button, g_render, g_status, g_report})
             SendMessageW(control, WM_SETFONT, reinterpret_cast<WPARAM>(g_font), TRUE);
         SendMessageW(g_render, WM_SETFONT, reinterpret_cast<WPARAM>(g_title_font), TRUE);
+        layout_controls(hwnd);
+        return 0;
+    }
+    case WM_SIZE:
+        layout_controls(hwnd);
+        return 0;
+    case WM_GETMINMAXINFO: {
+        auto* limits = reinterpret_cast<MINMAXINFO*>(lparam);
+        limits->ptMinTrackSize.x = 820;
+        limits->ptMinTrackSize.y = 720;
         return 0;
     }
     case WM_CTLCOLORSTATIC: {
