@@ -12,6 +12,7 @@ Implemented source modules:
 - Offline audio analysis: RMS, sample peak, near-full-scale sample count, BS.1770-style gated loudness estimate for mono/stereo, and **estimated** 4x cubic-interpolated true peak.
 - Parametric biquad EQ: low-pass, high-pass, peak, low shelf and high shelf.
 - Broadband feed-forward compressor with stereo-linked peak detection, attack/release smoothing, soft knee and makeup gain.
+- Three-band Linkwitz-Riley 4th-order crossover (low/mid/high) with caller-preallocated output buffers and no allocations in the processing loop. Multiband compression and full mastering-chain integration are still pending.
 
 Automated CI currently builds the C++20 core on Windows and Linux and runs smoke tests. A green CI run verifies compilation and those tests only; it does not certify mastering quality or standards compliance.
 
@@ -53,7 +54,7 @@ For a single-configuration generator, use the corresponding build output directo
 
 1. Audio file import/export and session model
 2. Reference-grade loudness and true-peak validation
-3. Multiband dynamics with stable crossover/recombination
+3. Multiband dynamics (three-band crossover implemented; per-band compression and integration pending)
 4. Stereo field and low-frequency management
 5. Harmonic color (tape/tube/soft clipping)
 6. True-peak limiter, oversampling and dither
