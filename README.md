@@ -4,7 +4,7 @@ A CPU-first native DSP engine for Regional Mexicano mastering on Windows 11.
 
 ## Current engineering status
 
-This repository is an early DSP prototype, **not yet a finished mastering application**.
+This repository now includes an early Windows desktop application and a CPU-first DSP engine. It remains an engineering prototype: the processing workflow works, but reference-grade loudness/true-peak validation and professional mastering QA remain in progress.
 
 Implemented source modules:
 - Interleaved floating-point audio buffer model.
@@ -19,8 +19,10 @@ Implemented source modules:
 - Seven DSP preset profiles: Neutral, Regional Banda, Norteño, Sierreño, Cumbia, Balada and Regional Mexicano moderno. Profiles are conservative starting points, not automatic genre recognition.
 - WAV import/export: RIFF PCM 16/24/32-bit and IEEE float32, mono/stereo and up to 8 channels, with offline block processing through the mastering chain. PCM CLI export applies seeded, repeatable TPDF dither; float export remains undithered.
 - Command-line render workflow: input WAV → selected mastering preset → PCM/float WAV output.
+- Windows desktop GUI: WAV selection, regional preset selection, PCM/float export, background rendering, and a before/after analysis report.
+- Windows x64 installer: Inno Setup packaging workflow publishes a downloadable installer artifact from GitHub Actions.
 
-Automated CI currently builds the C++20 core on Windows and Linux and runs smoke tests. A green CI run verifies compilation and those tests only; it does not certify mastering quality or standards compliance.
+Automated CI currently builds the C++20 core on Windows and Linux and runs smoke tests. A green CI run verifies compilation and those tests only; it does not certify mastering quality or standards compliance. The desktop interface is a functional first version and is still being refined.
 
 ## Interface design reference
 
@@ -30,7 +32,7 @@ The visual direction for the Windows desktop application is documented in [docs/
 
 Design direction: charcoal/black surfaces, restrained gold accents, a large stereo waveform, Smart Analyzer spectrum and meters, a modular mastering chain, A/B reference comparison, and WAV/FLAC export controls.
 
-**This image is a design reference only.** It is not a screenshot of a working application; the desktop interface and the audio import/export workflow have not been implemented yet. Meter values shown in the concept are placeholders, not measured audio results.
+**This image is a design reference only.** It is not a screenshot of a working application; the design reference is not a screenshot of the current functional Windows GUI. The current GUI is an early workflow window; the full analyzer, waveform, modular chain, A/B and FLAC controls are not implemented yet. Meter values shown in the concept are placeholders, not measured audio results.
 
 ## Important measurement limitations
 
