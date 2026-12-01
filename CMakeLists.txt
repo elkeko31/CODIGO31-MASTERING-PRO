@@ -23,6 +23,7 @@ add_library(codigo31_dsp
     src/dsp/stereo_engine.cpp
     src/dsp/mastering_presets.cpp
     src/dsp/mastering_chain.cpp
+    src/io/wav_file.cpp
 )
 
 target_include_directories(codigo31_dsp
@@ -95,3 +96,7 @@ add_test(NAME codigo31_stereo_engine_smoke COMMAND codigo31_stereo_engine_smoke)
 add_executable(codigo31_mastering_presets_smoke tests/mastering_presets_smoke.cpp)
 target_link_libraries(codigo31_mastering_presets_smoke PRIVATE codigo31_dsp)
 add_test(NAME codigo31_mastering_presets_smoke COMMAND codigo31_mastering_presets_smoke)
+
+add_executable(codigo31_wav_file_smoke tests/wav_file_smoke.cpp)
+target_link_libraries(codigo31_wav_file_smoke PRIVATE codigo31_dsp)
+add_test(NAME codigo31_wav_file_smoke COMMAND codigo31_wav_file_smoke)
