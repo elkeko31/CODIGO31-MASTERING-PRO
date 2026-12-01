@@ -14,6 +14,7 @@ add_library(codigo31_dsp
     src/dsp/gain_stage.cpp
     src/dsp/peak_meter.cpp
     src/dsp/audio_analyzer.cpp
+    src/dsp/biquad_filter.cpp
 )
 
 target_include_directories(codigo31_dsp
@@ -44,3 +45,7 @@ add_executable(codigo31_analyzer_smoke
 )
 target_link_libraries(codigo31_analyzer_smoke PRIVATE codigo31_dsp)
 add_test(NAME codigo31_analyzer_smoke COMMAND codigo31_analyzer_smoke)
+
+add_executable(codigo31_eq_smoke tests/biquad_filter_smoke.cpp)
+target_link_libraries(codigo31_eq_smoke PRIVATE codigo31_dsp)
+add_test(NAME codigo31_eq_smoke COMMAND codigo31_eq_smoke)
