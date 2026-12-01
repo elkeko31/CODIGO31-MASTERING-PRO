@@ -1,6 +1,7 @@
 #include "codigo31/io/wav_file.hpp"
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
