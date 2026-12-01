@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <fstream>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -38,10 +39,35 @@ int main() {
         std::remove(path.c_str());
     }
 
+    // Odd-sized mono PCM24 data chunks must include RIFF word-alignment padding.
+    AudioBuffer odd_mono{48000, 1, {0.25F}};
+    const std::string odd_path = "codigo31_wav_odd_mono_pcm24.wav";
     WavError error{};
+    if (!write_wav(odd_path, odd_mono, WavEncoding::Pcm24, error)) return 5;
+    {
+        std::ifstream file(odd_path, std::ios::binary | std::ios::ate);
+        if (!file || file.tellg() != 48) return 6;
+        file.seekg(4, std::ios::beg);
+        unsigned char riff_size[4]{};
+        if (!file.read(reinterpret_cast<char*>(riff_size), 4)) return 7;
+        const unsigned int declared_size = static_cast<unsigned int>(riff_size[0]) |
+            (static_cast<unsigned int>(riff_size[1]) << 8U) |
+            (static_cast<unsigned int>(riff_size[2]) << 16U) |
+            (static_cast<unsigned int>(riff_size[3]) << 24U);
+        if (declared_size != 40U) return 8;
+    }
+    AudioBuffer odd_decoded;
+    if (!load_wav(odd_path, odd_decoded, error)) {
+        std::remove(odd_path.c_str());
+        return 9;
+    }
+    std::remove(odd_path.c_str());
+    if (odd_decoded.channels != 1 || odd_decoded.samples.size() != 1 ||
+        std::abs(odd_decoded.samples[0] - odd_mono.samples[0]) > 0.000001F) return 10;
+
     AudioBuffer invalid;
     if (load_wav("codigo31_this_file_does_not_exist.wav", invalid, error) ||
-        error != WavError::OpenFailed) return 5;
+        error != WavError::OpenFailed) return 11;
     std::cout << "WAV I/O smoke test passed\n";
     return 0;
 }
