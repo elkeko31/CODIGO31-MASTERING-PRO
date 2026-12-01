@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <fstream>
 #include <iostream>
+#include <iterator>
 #include <string>
 #include <vector>
 
@@ -64,6 +65,34 @@ int main() {
     std::remove(odd_path.c_str());
     if (odd_decoded.channels != 1 || odd_decoded.samples.size() != 1 ||
         std::abs(odd_decoded.samples[0] - odd_mono.samples[0]) > 0.000001F) return 10;
+
+    // TPDF dither must be deterministic for a fixed seed and add a bounded,
+    // non-zero noise floor to digital silence when enabled.
+    AudioBuffer silence{48000, 1, std::vector<float>(20000, 0.0F)};
+    const std::string dither_a = "codigo31_dither_a.wav";
+    const std::string dither_b = "codigo31_dither_b.wav";
+    const std::string plain = "codigo31_dither_plain.wav";
+    if (!write_wav(dither_a, silence, WavEncoding::Pcm16, error, DitherMode::Tpdf, 1234567ULL)) return 12;
+    if (!write_wav(dither_b, silence, WavEncoding::Pcm16, error, DitherMode::Tpdf, 1234567ULL)) return 13;
+    if (!write_wav(plain, silence, WavEncoding::Pcm16, error, DitherMode::None)) return 14;
+    {
+        std::ifstream a(dither_a, std::ios::binary), b(dither_b, std::ios::binary);
+        std::vector<char> ab((std::istreambuf_iterator<char>(a)), {});
+        std::vector<char> bb((std::istreambuf_iterator<char>(b)), {});
+        if (ab.empty() || ab != bb) return 15;
+    }
+    AudioBuffer dithered, undithered;
+    if (!load_wav(dither_a, dithered, error) || !load_wav(plain, undithered, error)) return 16;
+    bool saw_dither = false;
+    for (std::size_t i = 0; i < silence.samples.size(); ++i) {
+        if (undithered.samples[i] != 0.0F) return 17;
+        if (dithered.samples[i] != 0.0F) saw_dither = true;
+        if (std::abs(dithered.samples[i]) > (1.0F / 32768.0F) + 1.0e-7F) return 18;
+    }
+    std::remove(dither_a.c_str());
+    std::remove(dither_b.c_str());
+    std::remove(plain.c_str());
+    if (!saw_dither) return 19;
 
     AudioBuffer invalid;
     if (load_wav("codigo31_this_file_does_not_exist.wav", invalid, error) ||
