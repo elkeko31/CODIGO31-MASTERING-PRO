@@ -47,7 +47,7 @@ void Compressor::process(AudioBuffer& buffer) noexcept {
   envelope_=coefficient*envelope_+(1.0-coefficient)*detector;
   const double input_db=linear_to_db(envelope_);
   const double reduction=soft_knee_gain(input_db,parameters_);
-  gain_reduction_db_=reduction;
+  gain_reduction_db_=-reduction;
   const double gain=db_to_linear(reduction+parameters_.makeup_gain_db);
   for(std::size_t ch=0;ch<buffer.channels;++ch) {
    const std::size_t i=frame*buffer.channels+ch;
