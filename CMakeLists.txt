@@ -21,6 +21,7 @@ add_library(codigo31_dsp
     src/dsp/true_peak_limiter.cpp
     src/dsp/harmonic_color.cpp
     src/dsp/stereo_engine.cpp
+    src/dsp/mastering_presets.cpp
     src/dsp/mastering_chain.cpp
 )
 
@@ -90,3 +91,7 @@ add_test(NAME codigo31_harmonic_color_smoke COMMAND codigo31_harmonic_color_smok
 add_executable(codigo31_stereo_engine_smoke tests/stereo_engine_smoke.cpp)
 target_link_libraries(codigo31_stereo_engine_smoke PRIVATE codigo31_dsp)
 add_test(NAME codigo31_stereo_engine_smoke COMMAND codigo31_stereo_engine_smoke)
+
+add_executable(codigo31_mastering_presets_smoke tests/mastering_presets_smoke.cpp)
+target_link_libraries(codigo31_mastering_presets_smoke PRIVATE codigo31_dsp)
+add_test(NAME codigo31_mastering_presets_smoke COMMAND codigo31_mastering_presets_smoke)
