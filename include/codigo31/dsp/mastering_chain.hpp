@@ -34,7 +34,8 @@ struct MasteringChainParameters {
 // Fixed-order, CPU-first processing chain. prepare() allocates all working
 // buffers; process() performs no dynamic allocation and accepts blocks up to
 // the prepared maximum. Current order: four-band parametric EQ, 3-band
-// dynamics, then linked-channel lookahead limiter.
+// dynamics, optional harmonic color, optional stereo width/bass mono, then
+// linked-channel lookahead limiter. Stereo processing requires two channels.
 class MasteringChain {
 public:
     MasteringChain() noexcept = default;
