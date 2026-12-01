@@ -36,20 +36,22 @@ add_executable(codigo31_mastering
 target_link_libraries(codigo31_mastering PRIVATE codigo31_dsp)
 
 enable_testing()
-add_executable(codigo31_dsp_smoke
-    tests/dsp_smoke.cpp)
+
+add_executable(codigo31_dsp_smoke tests/dsp_smoke.cpp)
 target_link_libraries(codigo31_dsp_smoke PRIVATE codigo31_dsp)
 add_test(NAME codigo31_dsp_smoke COMMAND codigo31_dsp_smoke)
 
-add_executable(codigo31_analyzer_smoke
-    tests/audio_analyzer_smoke.cpp
-)
+add_executable(codigo31_analyzer_smoke tests/audio_analyzer_smoke.cpp)
 target_link_libraries(codigo31_analyzer_smoke PRIVATE codigo31_dsp)
 add_test(NAME codigo31_analyzer_smoke COMMAND codigo31_analyzer_smoke)
 
 add_executable(codigo31_eq_smoke tests/biquad_filter_smoke.cpp)
 target_link_libraries(codigo31_eq_smoke PRIVATE codigo31_dsp)
 add_test(NAME codigo31_eq_smoke COMMAND codigo31_eq_smoke)
+
+add_executable(codigo31_eq_response_smoke tests/eq_response_smoke.cpp)
+target_link_libraries(codigo31_eq_response_smoke PRIVATE codigo31_dsp)
+add_test(NAME codigo31_eq_response_smoke COMMAND codigo31_eq_response_smoke)
 
 add_executable(codigo31_compressor_smoke tests/compressor_smoke.cpp)
 target_link_libraries(codigo31_compressor_smoke PRIVATE codigo31_dsp)
