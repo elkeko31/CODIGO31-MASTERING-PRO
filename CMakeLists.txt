@@ -1,0 +1,40 @@
+cmake_minimum_required(VERSION 3.20)
+
+project(Codigo31MasteringPro
+    VERSION 0.1.0
+    DESCRIPTION "CPU-first mastering DSP core for Código31"
+    LANGUAGES CXX
+)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(codigo31_dsp
+    src/dsp/gain_stage.cpp
+    src/dsp/peak_meter.cpp
+)
+
+target_include_directories(codigo31_dsp
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+if(MSVC)
+    target_compile_options(codigo31_dsp PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(codigo31_dsp PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+add_executable(codigo31_mastering
+    src/app/main.cpp
+)
+
+target_link_libraries(codigo31_mastering PRIVATE codigo31_dsp)
+
+enable_testing()
+add_executable(codigo31_dsp_smoke
+    tests/dsp_smoke.cpp
+)
+target_link_libraries(codigo31_dsp_smoke PRIVATE codigo31_dsp)
+add_test(NAME codigo31_dsp_smoke COMMAND codigo31_dsp_smoke)
