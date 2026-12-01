@@ -1,6 +1,3 @@
-#define UNICODE
-#define _UNICODE
-#define NOMINMAX
 #include <windows.h>
 #include <commdlg.h>
 
@@ -54,6 +51,7 @@ void set_status(const std::wstring& value) {
 
 void add_label(HWND parent, const wchar_t* value, int x, int y, int width, int height,
                int font_size = 10, bool bold = false) {
+    (void)font_size;
     HWND control = CreateWindowW(L"STATIC", value, WS_CHILD | WS_VISIBLE,
         x, y, width, height, parent, nullptr, GetModuleHandleW(nullptr), nullptr);
     SendMessageW(control, WM_SETFONT, reinterpret_cast<WPARAM>(bold ? g_title_font : g_font), TRUE);
@@ -219,34 +217,34 @@ LRESULT CALLBACK window_proc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lpar
         add_label(hwnd, L"MASTERING SESSION", 36, 122, 400, 28, 12, true);
         add_label(hwnd, L"WAV DE ENTRADA", 38, 172, 240, 22);
         g_source = CreateWindowW(L"EDIT", L"", WS_CHILD | WS_VISIBLE | WS_BORDER | ES_AUTOHSCROLL,
-            38, 198, 700, 36, hwnd, reinterpret_cast<HMENU>(ID_SOURCE), nullptr, nullptr);
+            38, 198, 700, 36, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_SOURCE)), nullptr, nullptr);
         HWND source_button = CreateWindowW(L"BUTTON", L"EXAMINAR", WS_CHILD | WS_VISIBLE,
-            752, 198, 190, 36, hwnd, reinterpret_cast<HMENU>(ID_BROWSE_SOURCE), nullptr, nullptr);
+            752, 198, 190, 36, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_BROWSE_SOURCE)), nullptr, nullptr);
         add_label(hwnd, L"PRESET REGIONAL", 38, 260, 260, 22);
         g_preset = CreateWindowW(L"COMBOBOX", L"", WS_CHILD | WS_VISIBLE | CBS_DROPDOWNLIST | WS_VSCROLL,
-            38, 286, 420, 260, hwnd, reinterpret_cast<HMENU>(ID_PRESET), nullptr, nullptr);
+            38, 286, 420, 260, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_PRESET)), nullptr, nullptr);
         const wchar_t* presets[] = {L"Neutral", L"Regional Banda", L"Norteño", L"Sierreño", L"Cumbia", L"Balada", L"Regional Moderno"};
         for (const auto* p : presets) SendMessageW(g_preset, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(p));
         SendMessageW(g_preset, CB_SETCURSEL, 6, 0);
         add_label(hwnd, L"FORMATO DE SALIDA", 500, 260, 260, 22);
         g_format = CreateWindowW(L"COMBOBOX", L"", WS_CHILD | WS_VISIBLE | CBS_DROPDOWNLIST,
-            500, 286, 260, 150, hwnd, reinterpret_cast<HMENU>(ID_FORMAT), nullptr, nullptr);
+            500, 286, 260, 150, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_FORMAT)), nullptr, nullptr);
         const wchar_t* formats[] = {L"PCM 16-bit", L"PCM 24-bit", L"PCM 32-bit", L"Float 32-bit"};
         for (const auto* f : formats) SendMessageW(g_format, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(f));
         SendMessageW(g_format, CB_SETCURSEL, 1, 0);
         add_label(hwnd, L"GUARDAR MASTER EN", 38, 354, 260, 22);
         g_output = CreateWindowW(L"EDIT", L"", WS_CHILD | WS_VISIBLE | WS_BORDER | ES_AUTOHSCROLL,
-            38, 380, 700, 36, hwnd, reinterpret_cast<HMENU>(ID_OUTPUT), nullptr, nullptr);
+            38, 380, 700, 36, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_OUTPUT)), nullptr, nullptr);
         HWND output_button = CreateWindowW(L"BUTTON", L"CAMBIAR", WS_CHILD | WS_VISIBLE,
-            752, 380, 190, 36, hwnd, reinterpret_cast<HMENU>(ID_BROWSE_OUTPUT), nullptr, nullptr);
+            752, 380, 190, 36, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_BROWSE_OUTPUT)), nullptr, nullptr);
         g_render = CreateWindowW(L"BUTTON", L"RENDERIZAR MASTER", WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON,
-            38, 452, 904, 54, hwnd, reinterpret_cast<HMENU>(ID_RENDER), nullptr, nullptr);
+            38, 452, 904, 54, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_RENDER)), nullptr, nullptr);
         add_label(hwnd, L"ESTADO DEL PROCESO", 38, 540, 300, 22);
         g_status = CreateWindowW(L"STATIC", L"Listo. Abre una mezcla WAV para comenzar.", WS_CHILD | WS_VISIBLE,
-            38, 568, 904, 30, hwnd, reinterpret_cast<HMENU>(ID_STATUS), nullptr, nullptr);
+            38, 568, 904, 30, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_STATUS)), nullptr, nullptr);
         g_report = CreateWindowW(L"EDIT", L"Motor DSP CPU-first · EQ · dinámica multibanda · limitador true-peak · dither TPDF para PCM.",
             WS_CHILD | WS_VISIBLE | WS_BORDER | ES_MULTILINE | ES_READONLY | WS_VSCROLL,
-            38, 612, 904, 150, hwnd, reinterpret_cast<HMENU>(ID_REPORT), nullptr, nullptr);
+            38, 612, 904, 150, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_REPORT)), nullptr, nullptr);
         for (HWND control : {g_source, source_button, g_preset, g_format, g_output, output_button, g_render, g_status, g_report})
             SendMessageW(control, WM_SETFONT, reinterpret_cast<WPARAM>(g_font), TRUE);
         SendMessageW(g_render, WM_SETFONT, reinterpret_cast<WPARAM>(g_title_font), TRUE);
