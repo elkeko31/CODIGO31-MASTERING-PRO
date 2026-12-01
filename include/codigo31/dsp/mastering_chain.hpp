@@ -2,6 +2,7 @@
 
 #include "codigo31/audio_buffer.hpp"
 #include "codigo31/dsp/biquad_filter.hpp"
+#include "codigo31/dsp/harmonic_color.hpp"
 #include "codigo31/dsp/three_band_dynamics.hpp"
 #include "codigo31/dsp/true_peak_limiter.hpp"
 
@@ -20,8 +21,10 @@ struct MasteringChainParameters {
     }};
     bool enable_eq = true;
     bool enable_multiband = true;
+    bool enable_color = false;
     bool enable_limiter = true;
     ThreeBandDynamicsParameters dynamics{};
+    HarmonicColorParameters color{};
     TruePeakLimiterParameters limiter{};
 };
 
@@ -51,9 +54,11 @@ private:
     MasteringChainParameters parameters_{};
     std::array<BiquadFilter, 4> eq_{BiquadFilter{}, BiquadFilter{}, BiquadFilter{}, BiquadFilter{}};
     ThreeBandDynamics dynamics_{};
+    HarmonicColor color_{};
     TruePeakLimiter limiter_{};
     AudioBuffer eq_buffer_{};
     AudioBuffer dynamics_buffer_{};
+    AudioBuffer color_buffer_{};
 };
 
 } // namespace codigo31::dsp
