@@ -48,6 +48,14 @@ int main() {
     }
     if (limiter.meter().gain_reduction_db < 0.1F) return 4;
 
+    // Lookahead can be changed after prepare() without reallocating.
+    p.lookahead_ms = 10.0F;
+    limiter.set_parameters(p);
+    if (std::abs(limiter.parameters().lookahead_ms - 10.0F) > 0.001F) return 6;
+    AudioBuffer update_in{48000, 2, std::vector<float>(512, 0.25F)};
+    AudioBuffer update_out{48000, 2, std::vector<float>(512, 0.0F)};
+    if (!limiter.process(update_in, update_out)) return 7;
+
     AudioBuffer bad_rate{44100, 2, std::vector<float>(512, 0.0F)};
     AudioBuffer bad_out{44100, 2, std::vector<float>(512, 0.0F)};
     if (limiter.process(bad_rate, bad_out)) return 5;
