@@ -41,7 +41,7 @@ void BiquadFilter::configure(const FilterParameters& p) noexcept {
 }
 void BiquadFilter::reset() noexcept { for(auto& s:states_){s.z1=0;s.z2=0;} }
 void BiquadFilter::process(AudioBuffer& buffer) noexcept {
- if(!buffer.is_valid()||buffer.channels!=channels_)return;
+ if(!buffer.is_valid()||buffer.channels!=channels_||buffer.sample_rate!=sample_rate_)return;
  for(std::size_t frame=0;frame<buffer.frame_count();++frame) for(std::size_t ch=0;ch<channels_;++ch) {
   const auto i=frame*channels_+ch;
   const double x=std::isfinite(buffer.samples[i])?buffer.samples[i]:0.0;
