@@ -18,7 +18,7 @@ int main() {
     limiter.set_parameters(p);
     if (!limiter.prepare(48000, 2, 256)) return 1;
 
-    constexpr std::size_t frames = 4800;
+    constexpr std::size_t frames = 5120;
     AudioBuffer input{48000, 2, std::vector<float>(frames * 2)};
     AudioBuffer output{48000, 2, std::vector<float>(frames * 2, 0.0F)};
     for (std::size_t i = 0; i < frames; ++i) {
