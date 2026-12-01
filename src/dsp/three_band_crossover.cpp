@@ -59,13 +59,16 @@ ThreeBandCrossover::ThreeBandCrossover(const std::uint32_t sample_rate,
 
 void ThreeBandCrossover::configure(const ThreeBandCrossoverParameters& requested) noexcept {
     const double nyquist = static_cast<double>(sample_rate_) * 0.5;
-    const double max_frequency = std::max(10.0, nyquist * 0.90);
+    const double max_frequency = std::max(0.01, nyquist * 0.90);
+    const double min_frequency = std::min(20.0, max_frequency * 0.10);
+    const double max_low_frequency = std::max(
+        min_frequency, std::min(1000.0, max_frequency / 2.0));
     const double low_requested = std::isfinite(requested.low_crossover_hz)
         ? requested.low_crossover_hz : 250.0;
     const double high_requested = std::isfinite(requested.high_crossover_hz)
         ? requested.high_crossover_hz : 2500.0;
 
-    const double low = std::clamp(low_requested, 20.0, std::min(1000.0, max_frequency / 2.0));
+    const double low = std::clamp(low_requested, min_frequency, max_low_frequency);
     const double high_min = std::min(max_frequency, low * 1.5);
     const double high = std::clamp(high_requested, high_min, max_frequency);
 
