@@ -13,6 +13,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(codigo31_dsp
     src/dsp/gain_stage.cpp
     src/dsp/peak_meter.cpp
+    src/dsp/audio_analyzer.cpp
 )
 
 target_include_directories(codigo31_dsp
@@ -35,6 +36,6 @@ target_link_libraries(codigo31_mastering PRIVATE codigo31_dsp)
 enable_testing()
 add_executable(codigo31_dsp_smoke
     tests/dsp_smoke.cpp
-)
+    tests/audio_analyzer_smoke.cpp)
 target_link_libraries(codigo31_dsp_smoke PRIVATE codigo31_dsp)
 add_test(NAME codigo31_dsp_smoke COMMAND codigo31_dsp_smoke)
