@@ -1,0 +1,24 @@
+# Build output
+/build/
+/out/
+/cmake-build-*/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.VC.db
+*.VC.VC.opendb
+
+# Compiled binaries
+*.obj
+*.o
+*.dll
+*.exe
+*.lib
+*.pdb
+*.ilk
+
+# IDE / OS
+.DS_Store
+Thumbs.db
