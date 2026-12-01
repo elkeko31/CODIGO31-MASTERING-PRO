@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 
 project(Codigo31MasteringPro
-    VERSION 0.1.0
+    VERSION 0.2.0
     DESCRIPTION "CPU-first mastering DSP core for Código31"
     LANGUAGES CXX
 )
