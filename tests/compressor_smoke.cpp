@@ -1,5 +1,6 @@
 #include "codigo31/audio_buffer.hpp"
 #include "codigo31/dsp/compressor.hpp"
+#include <algorithm>
 #include <cmath>
 #include <limits>
 #include <iostream>
