@@ -1,7 +1,9 @@
 #include "codigo31/audio_buffer.hpp"
+#include "codigo31/dsp/audio_analyzer.hpp"
 #include "codigo31/dsp/gain_stage.hpp"
 #include "codigo31/dsp/peak_meter.hpp"
 
+#include <iomanip>
 #include <iostream>
 
 int main() {
@@ -17,13 +19,24 @@ int main() {
     gain.process(demo);
 
     const auto after = meter.analyze(demo);
+    const codigo31::dsp::AudioAnalyzer analyzer;
+    const auto analysis = analyzer.analyze(demo);
 
-    std::cout << "CODIGO31 MASTERING PRO - DSP core 0.1.0\n"
+    std::cout << std::fixed << std::setprecision(2)
+              << "CODIGO31 MASTERING PRO - DSP core 0.2.0\n"
               << "Sample rate: " << demo.sample_rate << " Hz\n"
               << "Channels: " << demo.channels << "\n"
-              << "Peak before: " << before.peak_dbfs << " dBFS\n"
-              << "Peak after -1 dB gain: " << after.peak_dbfs << " dBFS\n"
-              << "Foundation build check complete.\n";
-
+              << "Sample peak before: " << before.peak_dbfs << " dBFS\n"
+              << "Sample peak after -1 dB gain: " << after.peak_dbfs << " dBFS\n"
+              << "RMS: " << analysis.rms_dbfs << " dBFS\n"
+              << "Estimated true peak: " << analysis.estimated_true_peak_dbfs << " dBFS\n"
+              << "Integrated loudness: ";
+    if (analysis.loudness_valid) {
+        std::cout << analysis.integrated_lufs << " LUFS\n";
+    } else {
+        std::cout << "not available (requires at least 0.5 s mono/stereo audio)\n";
+    }
+    std::cout << "Samples at or above -0.01 dBFS: " << analysis.clipped_samples << "\n"
+              << "Foundation analysis complete.\n";
     return 0;
 }
