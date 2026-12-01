@@ -59,6 +59,30 @@ void add_label(HWND parent, const wchar_t* value, int x, int y, int width, int h
     SendMessageW(control, WM_SETFONT, reinterpret_cast<WPARAM>(bold ? g_title_font : g_font), TRUE);
 }
 
+void draw_gold_button(const DRAWITEMSTRUCT& item) {
+    const bool pressed = (item.itemState & ODS_SELECTED) != 0;
+    const bool disabled = (item.itemState & ODS_DISABLED) != 0;
+    const COLORREF background = pressed ? RGB(55, 45, 25) : RGB(29, 32, 38);
+    const COLORREF foreground = disabled ? RGB(125, 125, 125) : RGB(225, 190, 92);
+    HBRUSH brush = CreateSolidBrush(background);
+    FillRect(item.hDC, &item.rcItem, brush);
+    DeleteObject(brush);
+    HPEN pen = CreatePen(PS_SOLID, 1, RGB(185, 145, 55));
+    HGDIOBJ old_pen = SelectObject(item.hDC, pen);
+    HGDIOBJ old_brush = SelectObject(item.hDC, GetStockObject(HOLLOW_BRUSH));
+    Rectangle(item.hDC, item.rcItem.left, item.rcItem.top,
+              item.rcItem.right, item.rcItem.bottom);
+    SelectObject(item.hDC, old_brush);
+    SelectObject(item.hDC, old_pen);
+    DeleteObject(pen);
+    wchar_t label[128]{};
+    GetWindowTextW(item.hwndItem, label, static_cast<int>(std::size(label)));
+    SetBkMode(item.hDC, TRANSPARENT);
+    SetTextColor(item.hDC, foreground);
+    DrawTextW(item.hDC, label, -1, const_cast<RECT*>(&item.rcItem),
+              DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+}
+
 void browse_source(HWND hwnd) {
     wchar_t path[32768]{};
     OPENFILENAMEW dialog{};
@@ -241,7 +265,7 @@ LRESULT CALLBACK window_proc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lpar
             38, 380, 700, 36, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_OUTPUT)), nullptr, nullptr);
         HWND output_button = CreateWindowW(L"BUTTON", L"CAMBIAR", WS_CHILD | WS_VISIBLE,
             752, 380, 190, 36, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_BROWSE_OUTPUT)), nullptr, nullptr);
-        g_render = CreateWindowW(L"BUTTON", L"RENDERIZAR MASTER", WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON,
+        g_render = CreateWindowW(L"BUTTON", L"RENDERIZAR MASTER", WS_CHILD | WS_VISIBLE | BS_OWNERDRAW,
             38, 452, 904, 54, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_RENDER)), nullptr, nullptr);
         add_label(hwnd, L"ESTADO DEL PROCESO", 38, 540, 300, 22);
         g_status = CreateWindowW(L"STATIC", L"Listo. Abre una mezcla WAV para comenzar.", WS_CHILD | WS_VISIBLE,
