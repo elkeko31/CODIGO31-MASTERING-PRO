@@ -17,6 +17,8 @@ Implemented source modules:
 - Harmonic Color: adjustable soft saturation and mix. This is an original memoryless saturation effect, not a circuit-modelled tape/tube emulation.
 - Stereo Engine: mid/side width and low-frequency side reduction; stereo-only stage, bypassed by default.
 - Seven DSP preset profiles: Neutral, Regional Banda, Norteño, Sierreño, Cumbia, Balada and Regional Mexicano moderno. Profiles are conservative starting points, not automatic genre recognition.
+- WAV import/export: RIFF PCM 16/24/32-bit and IEEE float32, mono/stereo and up to 8 channels, with offline block processing through the mastering chain.
+- Command-line render workflow: input WAV → selected mastering preset → PCM/float WAV output.
 
 Automated CI currently builds the C++20 core on Windows and Linux and runs smoke tests. A green CI run verifies compilation and those tests only; it does not certify mastering quality or standards compliance.
 
@@ -37,7 +39,7 @@ Design direction: charcoal/black surfaces, restrained gold accents, a large ster
 - The analyzer allocates working memory and is intended for offline analysis, not a real-time audio callback.
 - The field `clipped_samples` currently counts samples at or above approximately -0.01 dBFS (0.999 linear), so it is a near-full-scale warning count rather than a strict count of samples above 0 dBFS.
 
-## Build (Windows 11)
+## WAV mastering workflow\n\nAfter building, render a WAV from Developer PowerShell or Command Prompt:\n\n```powershell\n.\\build\\Release\\codigo31_mastering.exe input.wav output.wav moderno pcm24\n```\n\nPresets: `neutral`, `banda`, `norteno`, `sierreno`, `cumbia`, `balada`, `moderno`. Output formats: `pcm16`, `pcm24` (default), `pcm32`, `float32`. The default preset is `moderno`.\n\nThe current loader accepts RIFF/WAVE PCM 16/24/32-bit and IEEE float32, with sample rates from 8 kHz to 384 kHz and up to 8 channels. It currently limits input files to 256 MiB and loads the file into memory for offline processing. PCM export currently uses direct quantization without dither. WAV extensible, RF64, float64, compressed WAV, and streaming very-large-file processing are not implemented.\n\n## Build (Windows 11)
 
 Requirements:
 - CMake 3.20+
