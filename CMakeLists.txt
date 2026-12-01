@@ -17,6 +17,7 @@ add_library(codigo31_dsp
     src/dsp/biquad_filter.cpp
     src/dsp/compressor.cpp
     src/dsp/three_band_crossover.cpp
+    src/dsp/three_band_dynamics.cpp
 )
 
 target_include_directories(codigo31_dsp
@@ -65,3 +66,7 @@ add_test(NAME codigo31_compressor_smoke COMMAND codigo31_compressor_smoke)
 add_executable(codigo31_three_band_crossover_smoke tests/three_band_crossover_smoke.cpp)
 target_link_libraries(codigo31_three_band_crossover_smoke PRIVATE codigo31_dsp)
 add_test(NAME codigo31_three_band_crossover_smoke COMMAND codigo31_three_band_crossover_smoke)
+
+add_executable(codigo31_three_band_dynamics_smoke tests/three_band_dynamics_smoke.cpp)
+target_link_libraries(codigo31_three_band_dynamics_smoke PRIVATE codigo31_dsp)
+add_test(NAME codigo31_three_band_dynamics_smoke COMMAND codigo31_three_band_dynamics_smoke)
